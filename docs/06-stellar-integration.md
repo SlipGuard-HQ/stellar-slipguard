@@ -16,7 +16,7 @@ checked instead of taken on trust.
 | `#[contracterror]` | `contracts/router/src/errors.rs` | Typed failure codes that the SDK and the solver bot match on. |
 | `#[contractevent]` | `contracts/router/src/lib.rs` | `Initialized`, `IntentCancelled`, `IntentFilled`, read from Stellar RPC `getEvents`. |
 | `Address::require_auth()` | `init`, `cancel_intent`, `execute_intent` | The whole non-custodial model. `execute_intent` requires the solver *and* the trader. |
-| Invocation-scoped authorization entries | `packages/sdk/src/client.ts` (`authEntries`, `xdr.SorobanAuthorizationEntry`), `packages/solver-bot/src/executor.ts` | A trader can pre-sign one intent and let any solver fill it, offline. |
+| Invocation-scoped authorization entries | `packages/sdk/src/auth.ts` (`buildTraderAuthEntry`, `signTraderAuthEntry`), `packages/sdk/src/client.ts` (`authEntries`, `xdr.SorobanAuthorizationEntry`), `packages/solver-bot/src/executor.ts` | A trader can pre-sign one intent and let any solver fill it, offline. |
 | `env.ledger().timestamp()` | `execute_intent`, `deployments/testnet.json` (`deployedAt` is wall clock; the contract reads the ledger) | Deadline enforcement. A client cannot argue about the clock. |
 | `env.ledger().sequence()` | `contracts/mock_token/src/lib.rs` allowance expiry | SEP-41 allowance expiry is a ledger number, not a timestamp. |
 | Instance storage | `Admin` key in `contracts/router/src/storage.rs` | The admin is read without being independently evictable. |

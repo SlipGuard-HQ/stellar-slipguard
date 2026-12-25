@@ -45,6 +45,20 @@ export {
 
 export type { Amount } from "./intent.js";
 
+export {
+  buildTraderAuthEntry,
+  decodeAuthEntry,
+  encodeAuthEntry,
+  mergeAuthEntries,
+  signTraderAuthEntry,
+} from "./auth.js";
+
+export type {
+  BuildTraderAuthEntryParams,
+  SignTraderAuthEntryParams,
+  TraderSigner,
+} from "./auth.js";
+
 export { SlipGuardClient } from "./client.js";
 
 export { IntentStatus, NETWORKS } from "./types.js";

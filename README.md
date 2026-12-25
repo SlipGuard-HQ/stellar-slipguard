@@ -291,6 +291,23 @@ const onChainHash = await client.getIntentHash(intent);
 const status = await client.getIntentStatus(intent);
 ```
 
+A trader can also pre-sign the Soroban authorization entry off-chain. The entry is bound to the exact solver, intent and fill amount, plus the sell-token transfer, so any solver can attach it while the trader is offline:
+
+```ts
+import { buildTraderAuthEntry, encodeAuthEntry } from "@slipguard/sdk";
+
+const entry = await buildTraderAuthEntry({
+  routerContractId,
+  solver: solverPublicKey,
+  intent,
+  actualBuyAmount: 9_500_000n,
+  signer: traderKeypair,
+  validUntilLedgerSeq: latestLedger + 100,
+  networkPassphrase: NETWORKS.testnet.networkPassphrase,
+});
+const traderAuthEntry = encodeAuthEntry(entry); // base64 XDR for the intent feed
+```
+
 The SDK is strict by default: addresses are validated as Stellar strkeys (account, muxed and contract), amounts must be positive integers, basis points must be within `[0, 10000]`, and a deadline in the past is rejected at build time.
 
 ## Running the solver bot
