@@ -96,9 +96,13 @@ import {
   IntentBuilder,
   SlipGuardClient,
   IntentStatus,
+  buildTraderAuthEntry,
+  decodeAuthEntry,
+  encodeAuthEntry,
   hashIntent,
   serializeIntent,
   deserializeIntent,
+  signTraderAuthEntry,
   NETWORKS,
 } from "@slipguard/sdk";
 ```
@@ -166,7 +170,7 @@ const client = new SlipGuardClient({
 | `simulateRead(operation, publicKey?)` | Runs any read-only operation and returns the raw `xdr.ScVal`. |
 | `buildExecuteIntentOperation(solver, intent, actualBuyAmount)` | The `execute_intent` operation. |
 | `buildCancelIntentOperation(intent)` | The `cancel_intent` operation. |
-| `prepareExecuteIntent({ solver, intent, actualBuyAmount, fee?, authEntries? })` | Simulates, assembles, signs and returns a `Transaction`. |
+| `prepareExecuteIntent({ solver, intent, actualBuyAmount, fee?, authEntries? })` | Simulates, assembles, signs and returns a `Transaction`. Supplied `authEntries` replace the simulated entry for the same address. |
 | `submitTransaction(transaction, timeoutMs?)` | Sends and polls for ledger inclusion. |
 | `poll(hash, timeoutMs?)` | Polls an already-submitted hash. |
 
@@ -178,7 +182,33 @@ Reads are simulations, which need a funded source account you pass as
 `prepareExecuteIntent` accepts `authEntries`. Without them it uses the entries
 produced by simulation, which only works when the trader is present to sign at
 fill time. With them, you hand over the pre-signed entry and the fill can happen
-while the trader is offline.
+while the trader is offline. Supplied entries are merged into the simulated set
+by address, so the solver's source-account entry is kept.
+
+The SDK builds and signs that entry without a network call:
+
+```ts
+import { buildTraderAuthEntry, encodeAuthEntry, NETWORKS } from "@slipguard/sdk";
+
+const authEntry = await buildTraderAuthEntry({
+  routerContractId,
+  solver: solverPublicKey,
+  intent,
+  actualBuyAmount: 9_500_000n,
+  signer: traderKeypair, // the keypair behind intent.trader
+  validUntilLedgerSeq: latestLedger + 100,
+  networkPassphrase: NETWORKS.testnet.networkPassphrase,
+});
+
+const traderAuthEntry = encodeAuthEntry(authEntry); // base64 XDR for the feed
+```
+
+The entry authorizes `execute_intent` with the exact solver, intent and fill
+amount, plus the `sell_token.transfer` sub-invocation the router makes under the
+trader's authorization. `validUntilLedgerSeq` is an exclusive ledger bound, and
+`signTraderAuthEntry` can sign a placeholder entry returned by simulation if you
+prefer the simulate-then-sign flow. `decodeAuthEntry` is the inverse of
+`encodeAuthEntry`.
 
 The solver bot reads these from the feed as a base64
 `SorobanAuthorizationEntry` and passes them straight through.

@@ -12,6 +12,7 @@ import {
 
 import type { Account } from "@stellar/stellar-sdk";
 
+import { mergeAuthEntries } from "./auth.js";
 import { hashIntent, intentToScVal } from "./intent.js";
 import { IntentStatus } from "./types.js";
 import type { SlipGuardClientOptions, SubmitResult, TraderIntent } from "./types.js";
@@ -230,9 +231,10 @@ function withAuth(
   if (success.result === undefined) {
     return simulation;
   }
+  const simulated = success.result.auth ?? [];
   return {
     ...success,
-    result: { ...success.result, auth: authEntries },
+    result: { ...success.result, auth: mergeAuthEntries(authEntries, simulated) },
   };
 }
 
